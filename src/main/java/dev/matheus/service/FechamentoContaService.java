@@ -2,6 +2,8 @@ package dev.matheus.service;
 
 import dev.matheus.dto.FechamentoContaRequest;
 import dev.matheus.dto.FechamentoContaResponse;
+import dev.matheus.exception.ConflitoException;
+import dev.matheus.exception.RecursoNaoEncontradoException;
 import dev.matheus.exception.RegraNegocioException;
 import dev.matheus.model.FechamentoConta;
 import dev.matheus.model.Pedido;
@@ -19,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class FechamentoContaService {
 
     private final PedidoRepository pedidoRepository;
@@ -48,19 +51,19 @@ public class FechamentoContaService {
         }
 
         if (fechamentoContaRepository.existsByPedidoId(pedidoId)) {
-            throw new RegraNegocioException("Já existe fechamento para este pedido.");
+            throw new ConflitoException("Já existe fechamento para este pedido.");
         }
 
-        List<PedidoItem> itens = pedidoItemRepository.findByPedidoId(pedidoId);
+        List<PedidoItem> itens = pedidoItemRepository.findByPedidoIdAndStatusNot(pedidoId, StatusItemPedido.CANCELADO);
 
         if (itens.isEmpty()) {
             throw new RegraNegocioException("Não é possível fechar uma conta sem itens.");
         }
 
-        List<PedidoItem> itensNaoEntregues =
-                pedidoItemRepository.findByPedidoIdAndStatusNot(pedidoId, StatusItemPedido.ENTREGUE);
+        boolean existeItemNaoEntregue = itens.stream()
+                .anyMatch(item -> item.getStatus() != StatusItemPedido.ENTREGUE);
 
-        if (!itensNaoEntregues.isEmpty()) {
+        if (existeItemNaoEntregue){
             throw new RegraNegocioException("Todos os itens precisam estar entregues para fechar a conta.");
         }
 
@@ -103,13 +106,13 @@ public class FechamentoContaService {
 
     public FechamentoContaResponse buscarPorPedido(Long pedidoId) {
         FechamentoConta fechamento = fechamentoContaRepository.findByPedidoId(pedidoId)
-                .orElseThrow(() -> new RegraNegocioException("Fechamento não encontrado para este pedido."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Fechamento não encontrado para este pedido."));
 
         return FechamentoContaResponse.fromEntity(fechamento);
     }
 
     private Pedido buscarPedidoPorId(Long pedidoId) {
         return pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new RegraNegocioException("Pedido não encontrado."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado."));
     }
 }
