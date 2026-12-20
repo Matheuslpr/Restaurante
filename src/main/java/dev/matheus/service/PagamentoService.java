@@ -51,7 +51,7 @@ public class PagamentoService {
 
         PagamentoResponse response = pagamentoClient.processar(
                 new PagamentoRequest(
-                        fechamento.getTotal().doubleValue(),
+                        fechamento.getTotal(),
                         formaPagamento
                 )
         );

@@ -1,10 +1,9 @@
 package dev.matheus.dto;
 
-
-
+import java.math.BigDecimal;
 
 public record PagamentoRequest(
-        double valor,
+        BigDecimal valor,
         String formaPagamento
 ) {
 }
