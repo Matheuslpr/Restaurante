@@ -3,6 +3,7 @@ package dev.matheus.controller;
 import dev.matheus.dto.ProdutoRequest;
 import dev.matheus.dto.ProdutoResponse;
 import dev.matheus.service.ProdutoService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -20,7 +21,7 @@ public class ProdutoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProdutoResponse cadastrar(@RequestBody ProdutoRequest request) {
+    public ProdutoResponse cadastrar(@RequestBody @Valid ProdutoRequest request) {
         return produtoService.cadastrar(request);
     }
 
@@ -37,7 +38,7 @@ public class ProdutoController {
     @PutMapping("/{id}")
     public ProdutoResponse atualizar(
             @PathVariable Long id,
-            @RequestBody ProdutoRequest request
+            @RequestBody @Valid ProdutoRequest request
     ) {
         return produtoService.atualizar(id, request);
     }

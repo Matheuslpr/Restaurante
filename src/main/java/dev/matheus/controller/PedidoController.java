@@ -6,6 +6,7 @@ import dev.matheus.dto.PedidoRequest;
 import dev.matheus.dto.PedidoResponse;
 import dev.matheus.service.PagamentoService;
 import dev.matheus.service.PedidoService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,7 +29,7 @@ public class PedidoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PedidoResponse abrirPedido(@RequestBody PedidoRequest request) {
+    public PedidoResponse abrirPedido(@RequestBody @Valid PedidoRequest request) {
         return pedidoService.abrirPedido(request);
     }
 
@@ -46,7 +47,7 @@ public class PedidoController {
     @ResponseStatus(HttpStatus.CREATED)
     public PedidoItemResponse adicionarItem(
             @PathVariable Long pedidoId,
-            @RequestBody PedidoItemRequest request
+            @RequestBody @Valid PedidoItemRequest request
     ) {
         return pedidoService.adicionarItem(pedidoId, request);
     }

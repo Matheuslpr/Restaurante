@@ -3,6 +3,7 @@ package dev.matheus.controller;
 import dev.matheus.dto.FechamentoContaRequest;
 import dev.matheus.dto.FechamentoContaResponse;
 import dev.matheus.service.FechamentoContaService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class FechamentoContaController {
     @ResponseStatus(HttpStatus.CREATED)
     public FechamentoContaResponse fecharConta(
             @PathVariable Long pedidoId,
-            @RequestBody FechamentoContaRequest request
+            @RequestBody @Valid FechamentoContaRequest request
     ) {
         return fechamentoContaService.fecharConta(pedidoId, request);
     }
