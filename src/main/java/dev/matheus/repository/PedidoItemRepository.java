@@ -9,6 +9,8 @@ import java.util.List;
 
 public interface PedidoItemRepository extends JpaRepository<PedidoItem, Long> {
 
+    Boolean existsByProdutoId(Long produtoId);
+
     List<PedidoItem> findByPedidoId(Long pedidoId);
 
     List<PedidoItem> findByStatusOrderByIdAsc(StatusItemPedido status);
