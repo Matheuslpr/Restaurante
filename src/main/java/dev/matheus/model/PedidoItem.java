@@ -40,6 +40,9 @@ public class PedidoItem {
     @Column(name = "data_entrega")
     private LocalDateTime dataEntrega;
 
+    @Version
+    private Long version;
+
     // Getters and Setters
 
     public Long getId() {
@@ -120,5 +123,13 @@ public class PedidoItem {
 
     public void setDataEntrega(LocalDateTime dataEntrega) {
         this.dataEntrega = dataEntrega;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 }

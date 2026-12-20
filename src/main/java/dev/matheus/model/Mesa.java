@@ -18,6 +18,9 @@ public class Mesa {
     @Enumerated(EnumType.STRING)
     private StatusMesa status = StatusMesa.LIVRE;
 
+    @Version
+    private Long version;
+
     //Getters and Setters
 
     public Long getId() {
@@ -58,5 +61,13 @@ public class Mesa {
 
     public void setStatus(StatusMesa status) {
         this.status = status;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 }
