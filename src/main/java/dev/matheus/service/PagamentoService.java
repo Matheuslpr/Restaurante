@@ -1,10 +1,12 @@
 package dev.matheus.service;
 
-
 import dev.matheus.client.PagamentoClient;
 import dev.matheus.dto.PagamentoRequest;
 import dev.matheus.dto.PagamentoResponse;
+import dev.matheus.exception.ConflitoException;
+import dev.matheus.exception.RecursoNaoEncontradoException;
 import dev.matheus.exception.RegraNegocioException;
+import dev.matheus.exception.ServicoExternoException;
 import dev.matheus.model.FechamentoConta;
 import dev.matheus.model.Mesa;
 import dev.matheus.model.Pagamento;
@@ -17,8 +19,12 @@ import dev.matheus.repository.FechamentoContaRepository;
 import dev.matheus.repository.MesaRepository;
 import dev.matheus.repository.PagamentoRepository;
 import dev.matheus.repository.PedidoRepository;
+import feign.FeignException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
 
 @Service
 public class PagamentoService {
@@ -46,33 +52,53 @@ public class PagamentoService {
     @Transactional
     public void pagar(Long pedidoId, String formaPagamento) {
 
+        FormaPagamento forma = converterFormaPagamento(formaPagamento);
+
+
         FechamentoConta fechamento = fechamentoRepository.findByPedidoId(pedidoId)
-                .orElseThrow(() -> new RegraNegocioException("Conta não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Conta não encontrada."));
 
-        PagamentoResponse response = pagamentoClient.processar(
-                new PagamentoRequest(
-                        fechamento.getTotal(),
-                        formaPagamento
-                )
-        );
+        if (pagamentoRepository.existsByPedidoIdAndStatus(pedidoId, StatusPagamento.APROVADO)){
+            throw new ConflitoException("Este pedido já foi pago.");
+        }
 
-        if ("APROVADO".equals(response.status())) {
-            Pedido pedido = fechamento.getPedido();
-            pedido.setStatus(StatusPedido.FECHADO);
+        PagamentoResponse response = chamarGateway(fechamento, forma);
 
-            Mesa mesa = pedido.getMesa();
-            mesa.setStatus(StatusMesa.LIVRE);
+        if (response == null || !"APROVADO".equals(response.status())) {
+            throw new RegraNegocioException("Pagamento não aprovado pelo gateway.");
+        }
 
-            Pagamento pagamento = new Pagamento();
-            pagamento.setPedido(pedido);
-            pagamento.setFormaPagamento(FormaPagamento.valueOf(formaPagamento));
-            pagamento.setStatus(StatusPagamento.APROVADO);
-            pagamento.setValor(fechamento.getTotal());
-            pagamento.setDataPagamento(fechamento.getDataFechamento());
+        Pedido pedido = fechamento.getPedido();
+        pedido.setStatus(StatusPedido.FECHADO);
 
-            pedidoRepository.save(pedido);
-            mesaRepository.save(mesa);
-            pagamentoRepository.save(pagamento);
+        Mesa mesa = pedido.getMesa();
+        mesa.setStatus(StatusMesa.LIVRE);
+
+        Pagamento pagamento = new Pagamento();
+        pagamento.setPedido(pedido);
+        pagamento.setFormaPagamento(forma);
+        pagamento.setStatus(StatusPagamento.APROVADO);
+        pagamento.setValor(fechamento.getTotal());
+        pagamento.setDataPagamento(LocalDateTime.now());
+
+        pedidoRepository.save(pedido);
+        mesaRepository.save(mesa);
+        pagamentoRepository.save(pagamento);
+    }
+    private PagamentoResponse chamarGateway(FechamentoConta fechamento, FormaPagamento forma) {
+        try {
+            return pagamentoClient.processar(new PagamentoRequest(fechamento.getTotal(), forma.name()));
+        } catch (FeignException e) {
+            throw new ServicoExternoException("Gateway de pagamento indisponível. Tente novamente.", e);
+        }
+    }
+
+    private FormaPagamento converterFormaPagamento(String valor) {
+        try {
+            return FormaPagamento.valueOf(valor.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new RegraNegocioException(
+                    "Forma de pagamento inválida. Valores aceitos: " + Arrays.toString(FormaPagamento.values()));
         }
     }
 }

@@ -4,6 +4,7 @@ import dev.matheus.model.PedidoItem;
 import dev.matheus.model.enums.StatusItemPedido;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -26,5 +27,5 @@ public interface PedidoItemRepository extends JpaRepository<PedidoItem, Long> {
         WHERE i.status = :status
         ORDER BY i.id
     """)
-    List<PedidoItem> buscarItensComProdutoEpedido(StatusItemPedido status);
+    List<PedidoItem> buscarItensComProdutoEpedido(@Param("status") StatusItemPedido status);
 }
