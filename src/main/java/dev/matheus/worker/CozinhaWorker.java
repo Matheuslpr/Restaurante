@@ -5,7 +5,6 @@ import dev.matheus.model.enums.StatusItemPedido;
 import dev.matheus.repository.PedidoItemRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,7 +26,7 @@ public class CozinhaWorker {
     @Scheduled(fixedRate = 6000)
     public void verificarItensATrasados(){
         List<PedidoItem> itensEmPreparo =
-                repository.findByStatusOrderByIdAsc(StatusItemPedido.EM_PREPARO);
+                repository.buscarItensComProdutoEpedido(StatusItemPedido.EM_PREPARO);
         for (PedidoItem item : itensEmPreparo){
             executorService.submit(()-> verificarItem(item));
         }
