@@ -1,9 +1,6 @@
 package dev.matheus.service;
 
-import dev.matheus.dto.PedidoItemRequest;
-import dev.matheus.dto.PedidoItemResponse;
-import dev.matheus.dto.PedidoRequest;
-import dev.matheus.dto.PedidoResponse;
+import dev.matheus.dto.*;
 import dev.matheus.exception.RecursoNaoEncontradoException;
 import dev.matheus.exception.RegraNegocioException;
 import dev.matheus.model.Mesa;
@@ -17,6 +14,7 @@ import dev.matheus.repository.MesaRepository;
 import dev.matheus.repository.PedidoItemRepository;
 import dev.matheus.repository.PedidoRepository;
 import dev.matheus.repository.ProdutoRepository;
+import dev.matheus.specification.PedidoSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -69,8 +67,8 @@ public class PedidoService {
         return PedidoResponse.fromEntity(pedidoSalvo);
     }
 
-    public Page<PedidoResponse> listar(Pageable pageable) {
-        return pedidoRepository.findAll(pageable)
+    public Page<PedidoResponse> listar(PedidoFiltroRequest filtro, Pageable pageable) {
+        return pedidoRepository.findAll(PedidoSpecification.comFiltro(filtro), pageable)
                 .map(PedidoResponse::fromEntity);
     }
 

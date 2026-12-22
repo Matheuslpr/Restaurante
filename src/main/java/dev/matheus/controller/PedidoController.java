@@ -1,9 +1,6 @@
 package dev.matheus.controller;
 
-import dev.matheus.dto.PedidoItemRequest;
-import dev.matheus.dto.PedidoItemResponse;
-import dev.matheus.dto.PedidoRequest;
-import dev.matheus.dto.PedidoResponse;
+import dev.matheus.dto.*;
 import dev.matheus.service.PagamentoService;
 import dev.matheus.service.PedidoService;
 import jakarta.validation.Valid;
@@ -34,8 +31,8 @@ public class PedidoController {
     }
 
     @GetMapping
-    public Page<PedidoResponse> listar(Pageable pageable) {
-        return pedidoService.listar(pageable);
+    public Page<PedidoResponse> listar(PedidoFiltroRequest filtro, Pageable pageable) {
+        return pedidoService.listar(filtro, pageable);
     }
 
     @GetMapping("/{id}")
