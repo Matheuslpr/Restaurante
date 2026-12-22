@@ -1,5 +1,6 @@
 package dev.matheus.controller;
 
+import dev.matheus.dto.ProdutoFiltroRequest;
 import dev.matheus.dto.ProdutoRequest;
 import dev.matheus.dto.ProdutoResponse;
 import dev.matheus.service.ProdutoService;
@@ -26,10 +27,9 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public Page<ProdutoResponse> listar(Pageable pageable) {
-        return produtoService.listar(pageable);
+    public Page<ProdutoResponse> listar(ProdutoFiltroRequest filtro, Pageable pageable) {
+        return produtoService.listar(filtro, pageable);
     }
-
     @GetMapping("/{id}")
     public ProdutoResponse buscarPorId(@PathVariable Long id) {
         return produtoService.buscarPorId(id);

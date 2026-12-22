@@ -1,5 +1,6 @@
 package dev.matheus.service;
 
+import dev.matheus.dto.ProdutoFiltroRequest;
 import dev.matheus.dto.ProdutoRequest;
 import dev.matheus.dto.ProdutoResponse;
 import dev.matheus.exception.ConflitoException;
@@ -10,6 +11,7 @@ import dev.matheus.model.Produto;
 import dev.matheus.repository.CategoriaProdutoRepository;
 import dev.matheus.repository.PedidoItemRepository;
 import dev.matheus.repository.ProdutoRepository;
+import dev.matheus.specification.ProdutoSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -40,8 +42,8 @@ public class ProdutoService {
         return ProdutoResponse.fromEntity(produtoSalvo);
     }
 
-    public Page<ProdutoResponse> listar(Pageable pageable) {
-        return produtoRepository.findAll(pageable)
+    public Page<ProdutoResponse> listar(ProdutoFiltroRequest filtro, Pageable pageable) {
+        return produtoRepository.findAll(ProdutoSpecification.comFiltro(filtro), pageable)
                 .map(ProdutoResponse::fromEntity);
     }
 
